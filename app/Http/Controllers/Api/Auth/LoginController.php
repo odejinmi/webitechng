@@ -206,22 +206,7 @@ class LoginController extends Controller
             $name = null;
             $avatar = null;
 
-            // 1. Check if token or ID token is provided from mobile app
-            if ($request->has('token') || $request->has('id_token')) {
-                $token = $request->input('token') ?? $request->input('id_token');
-                try {
-                    $googleUser = Socialite::driver('google')->userFromToken($token);
-                    $googleId = $googleUser->getId();
-                    $email = $googleUser->getEmail();
-                    $name = $googleUser->getName();
-                    $avatar = $googleUser->getAvatar();
-                } catch (\Throwable $th) {
-                    $googleId = $request->input('google_id');
-                    $email = $request->input('email');
-                    $name = $request->input('name');
-                    $avatar = $request->input('avatar');
-                }
-            } else if ($request->has('email') || $request->has('google_id')) {
+            if ($request->has('email') || $request->has('google_id')) {
                 // Direct payload from mobile SDK
                 $googleId = $request->input('google_id');
                 $email = $request->input('email');
