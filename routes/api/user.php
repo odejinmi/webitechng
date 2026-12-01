@@ -6,6 +6,7 @@ Route::get('security/public-key', 'Api\Mobile\SecurityController@publicKey')->na
 
 Route::namespace('Api\Auth')->name('api.user.')->group(function () {
     Route::post('login', 'LoginController@login')->middleware('throttle:login')->name('login');
+    Route::post('google-login', 'LoginController@handleGoogleCallback')->name('google.login');
     Route::post('register', 'RegisterController@register')
         ->middleware(['registration.status', 'throttle:registration'])
         ->name('register');
