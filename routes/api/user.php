@@ -26,6 +26,7 @@ Route::middleware(['auth:sanctum', 'latest.api.token'])->name('api.user.')->grou
     Route::post('logout', 'Api\Auth\LoginController@logout')->name('logout');
     Route::get('dashboard', 'Api\UserController@dashboard')->middleware('checkStatusApi')->name('dashboard');
     Route::get('transactions', 'Api\UserController@transactions')->middleware('checkStatusApi')->name('transactions');
+    Route::get('transactions/{id}', 'Api\UserController@transactionDetails')->middleware('checkStatusApi')->name('transactions.details');
 
     Route::controller('Api\Mobile\ProfileController')->middleware('checkStatusApi')->group(function () {
         Route::get('profile', 'show')->name('profile.show');
