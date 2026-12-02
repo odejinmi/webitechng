@@ -155,10 +155,18 @@ class LoginController extends Controller
         ]);
     }
 
-    public function authenticated(Request $request, $user)
+    public function authenticated(Request $request, $user = null)
     {
-        if ($user->status == 0) {
-            auth()->user()->tokens()->delete();
+        if (!$user) {
+            $user = auth()->user();
+        }
+
+        if (!$user) {
+            return;
+        }
+
+        if ((int)$user->status === 0) {
+            $user->tokens()->delete();
             $notify[] = 'Your account has been deactivated';
             return response()->json([
                 'code'=>200,
@@ -167,11 +175,9 @@ class LoginController extends Controller
             ]);
         }
 
-
-        $user = auth()->user();
         $user->tv = $user->ts == 1 ? 0 : 1;
         $user->save();
-        $ip = $_SERVER["REMOTE_ADDR"];
+        $ip = request()->ip() ?? @$_SERVER["REMOTE_ADDR"] ?? '127.0.0.1';
         $exist = UserLogin::where('user_ip',$ip)->first();
         $userLogin = new UserLogin();
         if ($exist) {
@@ -206,7 +212,22 @@ class LoginController extends Controller
             $name = null;
             $avatar = null;
 
-            if ($request->has('email') || $request->has('google_id')) {
+            // 1. Check if token or ID token is provided from mobile app
+            if ($request->has('token') || $request->has('id_token')) {
+                $token = $request->input('token') ?? $request->input('id_token');
+                try {
+                    $googleUser = Socialite::driver('google')->userFromToken($token);
+                    $googleId = $googleUser->getId();
+                    $email = $googleUser->getEmail();
+                    $name = $googleUser->getName();
+                    $avatar = $googleUser->getAvatar();
+                } catch (\Throwable $th) {
+                    $googleId = $request->input('google_id');
+                    $email = $request->input('email');
+                    $name = $request->input('name');
+                    $avatar = $request->input('avatar');
+                }
+            } else if ($request->has('email') || $request->has('google_id')) {
                 // Direct payload from mobile SDK
                 $googleId = $request->input('google_id');
                 $email = $request->input('email');
