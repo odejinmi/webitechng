@@ -119,8 +119,10 @@ class ApiPayloadEncryptionMiddleware
         if ($response instanceof JsonResponse) {
             $responseArray = $response->getData(true);
             $encryptedResponseData = $this->encryptionService->encryptResponseData($responseArray, $sessionKey);
+            $encryptedResponse = response()->json($encryptedResponseData, $response->getStatusCode());
+            $encryptedResponse->headers->add($response->headers->all());
 
-            return response()->json($encryptedResponseData, $response->getStatusCode());
+            return $encryptedResponse;
         }
 
         return $response;

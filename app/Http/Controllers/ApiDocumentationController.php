@@ -721,6 +721,7 @@ class ApiDocumentationController
             '/user/unfreez/card',
             '/user/view/card',
             '/user/virtualcard',
+            '/user/virtual-cards',
             '/user/withdraw/card',
         ])) {
             return '06. Virtual Cards';
