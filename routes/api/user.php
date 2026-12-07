@@ -6,6 +6,7 @@ Route::get('security/public-key', 'Api\Mobile\SecurityController@publicKey')->na
 
 Route::namespace('Api\Auth')->name('api.user.')->group(function () {
     Route::post('login', 'LoginController@login')->middleware('throttle:login')->name('login');
+    Route::post('google-login', 'LoginController@handleGoogleCallback')->name('google.login');
     Route::post('register', 'RegisterController@register')
         ->middleware(['registration.status', 'throttle:registration'])
         ->name('register');
@@ -25,6 +26,7 @@ Route::middleware(['auth:sanctum', 'latest.api.token'])->name('api.user.')->grou
     Route::post('logout', 'Api\Auth\LoginController@logout')->name('logout');
     Route::get('dashboard', 'Api\UserController@dashboard')->middleware('checkStatusApi')->name('dashboard');
     Route::get('transactions', 'Api\UserController@transactions')->middleware('checkStatusApi')->name('transactions');
+    Route::get('transactions/{id}', 'Api\UserController@transactionDetails')->middleware('checkStatusApi')->name('transactions.details');
 
     Route::controller('Api\Mobile\ProfileController')->middleware('checkStatusApi')->group(function () {
         Route::get('profile', 'show')->name('profile.show');

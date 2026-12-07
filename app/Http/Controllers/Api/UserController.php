@@ -530,6 +530,38 @@ class UserController extends Controller
             ],
         ]);
     }
+
+    public function transactionDetails(Request $request, $id)
+    {
+        $user = $request->user();
+
+        $transaction = Transaction::where('user_id', $user->id)
+            ->where(function ($query) use ($id) {
+                $query->where('id', $id)->orWhere('trx', $id);
+            })
+            ->first();
+
+        if (!$transaction) {
+            return response()->json([
+                'code' => 404,
+                'status' => 'error',
+                'message' => ['error' => ['Transaction not found.']],
+            ], 404);
+        }
+
+        $order = Order::where('user_id', $user->id)
+            ->where('trx', $transaction->trx)
+            ->first();
+
+        return response()->json([
+            'code' => 200,
+            'status' => 'ok',
+            'data' => [
+                'transaction' => $transaction,
+                'order' => $order,
+            ],
+        ]);
+    }
     public function orders(){
         $user = auth()->user();
         $orders     = $user->orders()->whereIn('payment_status', [1,2])->get();
