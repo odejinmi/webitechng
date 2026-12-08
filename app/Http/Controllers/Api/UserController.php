@@ -469,7 +469,7 @@ class UserController extends Controller
     {
         $validated = $request->validate([
             'search' => 'nullable|string|max:100',
-            'type' => 'nullable|in:all,in,out,bills',
+            'type' => 'nullable|in:all,in,out,bills,cards',
             'per_page' => 'nullable|integer|min:1|max:50',
         ]);
 
@@ -502,6 +502,18 @@ class UserController extends Controller
                 'insurance',
                 'bill_payment',
                 'bill_payment_refund',
+            ]);
+        } elseif ($type === 'cards') {
+            $query->whereIn('remark', [
+                'request card',
+                'request card refund',
+                'fund card',
+                'fund card refund',
+                'withdraw card',
+                'virtualcard_fee',
+                'Virtual card created',
+                'Fund card',
+                'Withdraw card',
             ]);
         }
 

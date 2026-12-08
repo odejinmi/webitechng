@@ -12,6 +12,8 @@ class VirtualCard extends Authenticatable
 {
     use HasApiTokens, Searchable;
 
+    protected $hidden = ['api'];
+
     /**
      * The attributes that should be hidden for arrays.
      *
@@ -25,7 +27,9 @@ class VirtualCard extends Authenticatable
      * @var array
      */
     protected $casts = [
-        'api' => 'object'
+        'api' => 'object',
+        'balance' => 'decimal:2',
+        'last_synced_at' => 'datetime',
     ];
  
 }

@@ -43,6 +43,22 @@ Route::middleware(['auth:sanctum', 'latest.api.token'])->name('api.user.')->grou
         Route::post('verify', 'verify')->middleware('throttle:password-reset')->name('verify');
     });
 
+    Route::controller('Api\Mobile\VirtualCardController')->prefix('virtual-cards')->name('virtual-cards.')->middleware('checkStatusApi')->group(function () {
+        Route::get('configuration', 'configuration')->name('configuration');
+
+        Route::middleware('mobile.feature:virtualcard')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->middleware('kyc.status')->name('store');
+            Route::get('funding-quote', 'fundingQuote')->name('funding-quote');
+            Route::get('activity', 'activity')->name('activity');
+            Route::get('{card}', 'show')->whereNumber('card')->name('show');
+            Route::post('{card}/secure-details', 'secureDetails')->whereNumber('card')->name('secure-details');
+            Route::post('{card}/fund', 'fund')->whereNumber('card')->name('fund');
+            Route::patch('{card}/freeze', 'freeze')->whereNumber('card')->name('freeze');
+            Route::delete('{card}', 'destroy')->whereNumber('card')->name('destroy');
+        });
+    });
+
     Route::controller('Api\AuthorizationController')->group(function () {
         Route::get('authorization', 'authorization')->name('authorization');
         Route::get('resend-verify', 'sendVerifyCode')->middleware('throttle:password-reset')->name('send.verify.code');
