@@ -35,6 +35,33 @@ class VirtualCardProviderService
         ];
     }
 
+    public function assertReady(?string $provider = null): void
+    {
+        $provider = strtoupper($provider ?: $this->provider());
+
+        if ($provider === 'PAYVESSEL') {
+            if (!config('payvessel.api_key') || !config('payvessel.api_secret')) {
+                throw new RuntimeException('PayVessel credentials are not configured.');
+            }
+            $baseUrl = (string) config('payvessel.base_url');
+        } else {
+            if (!config('virtualcard.blochq.secret')) {
+                throw new RuntimeException('BlochQ credentials are not configured.');
+            }
+            $baseUrl = (string) config('virtualcard.blochq.base_url');
+        }
+
+        $host = parse_url($baseUrl, PHP_URL_HOST);
+        if (!$host || gethostbyname($host) === $host) {
+            throw new RuntimeException($provider . ' API hostname could not be resolved.');
+        }
+    }
+
+    public function assertCardReady(VirtualCard $card): void
+    {
+        $this->assertReady($this->cardProvider($card));
+    }
+
     public function create(User $user, array $input): array
     {
         return $this->provider() === 'PAYVESSEL'
