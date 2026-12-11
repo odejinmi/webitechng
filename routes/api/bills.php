@@ -40,6 +40,13 @@ Route::controller('Api\Mobile\BillsController')->group(function () {
         Route::post('buy/education', 'buyEducation')->middleware('kyc.status')->name('buy');
     });
 
+    Route::prefix('exam-pins')->name('exam-pins.')->group(function () {
+        Route::get('providers', 'educationProviders')->name('providers');
+        Route::post('plans', 'educationPlans')->name('plans');
+        Route::post('verify', 'validateEducation')->name('validate');
+        Route::post('buy', 'buyEducation')->middleware('kyc.status')->name('buy');
+    });
+
     Route::prefix('betting')->middleware('mobile.feature:betting')->name('betting.')->group(function () {
         Route::get('providers', 'bettingProviders')->name('providers');
         Route::post('verify/merchant', 'validateBettingAccount')->name('validate');
