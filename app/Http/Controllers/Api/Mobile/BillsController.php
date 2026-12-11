@@ -322,24 +322,34 @@ class BillsController extends Controller
             'code' => 200,
             'status' => 'ok',
             'data' => [
-                ['name' => 'WAEC Registration', 'decoder' => 'waec-registration'],
-                ['name' => 'WAEC Result Checker', 'decoder' => 'waec'],
-                ['name' => 'JAMB', 'decoder' => 'jamb'],
+                ['name' => 'WAEC Result Checker', 'service_id' => 'waec', 'decoder' => 'waec', 'provider' => 'waec'],
+                ['name' => 'WAEC Registration', 'service_id' => 'waec-registration', 'decoder' => 'waec-registration', 'provider' => 'waec-registration'],
+                ['name' => 'JAMB', 'service_id' => 'jamb', 'decoder' => 'jamb', 'provider' => 'jamb'],
             ],
         ]);
     }
 
     public function educationPlans(Request $request, EducationController $controller)
     {
-        $request->validate(['decoder' => 'required|string|in:waec-registration,waec,jamb']);
+        $decoder = $request->input('decoder') ?? $request->input('service_id') ?? $request->input('provider') ?? $request->input('exam_type');
+        $request->merge(['decoder' => $decoder]);
+
+        $request->validate(['decoder' => 'required|string']);
 
         return $controller->education_operators($request);
     }
 
     public function validateEducation(Request $request, EducationController $controller)
     {
+        $decoder = $request->input('decoder') ?? $request->input('service_id') ?? $request->input('provider') ?? $request->input('exam_type');
+        $number = $request->input('number') ?? $request->input('candidate_id') ?? $request->input('phone');
+        $request->merge([
+            'decoder' => $decoder,
+            'number' => $number,
+        ]);
+
         $request->validate([
-            'decoder' => 'required|string|in:waec-registration,waec,jamb',
+            'decoder' => 'required|string',
             'number' => 'required|string|max:64',
             'type' => 'nullable|string',
         ]);
@@ -350,8 +360,19 @@ class BillsController extends Controller
     public function buyEducation(Request $request, EducationController $controller)
     {
         $this->normalizeTransactionPin($request);
+
+        $decoder = $request->input('decoder') ?? $request->input('service_id') ?? $request->input('provider') ?? $request->input('exam_type');
+        $number = $request->input('number') ?? $request->input('candidate_id') ?? $request->input('phone');
+        $customerName = $request->input('customername') ?? $request->input('customer_name') ?? $request->input('name') ?? 'Candidate';
+
+        $request->merge([
+            'decoder' => $decoder,
+            'number' => $number,
+            'customername' => $customerName,
+        ]);
+
         $request->validate([
-            'decoder' => 'required|string|in:waec-registration,waec,jamb',
+            'decoder' => 'required|string',
             'number' => 'required|string|max:64',
             'customername' => 'required|string|max:255',
             'plan' => 'required|string',
