@@ -27,10 +27,17 @@ class VirtualCardController extends Controller
     {
         $settings = gs();
         $provider = $this->provider->provider();
+        $providerAvailable = true;
+        try {
+            $this->provider->assertReady($provider);
+        } catch (Throwable) {
+            $providerAvailable = false;
+        }
 
         return $this->success([
-            'enabled' => (bool) $settings->virtualcard,
+            'enabled' => (bool) $settings->virtualcard && $providerAvailable,
             'provider' => $provider,
+            'provider_available' => $providerAvailable,
             'supported_brands' => ['VISA', 'MASTERCARD'],
             'supported_currencies' => ['USD'],
             'creation_fee' => [
@@ -107,6 +114,8 @@ class VirtualCardController extends Controller
         $providerSucceeded = false;
 
         try {
+            $this->provider->assertReady();
+
             if ($fee > 0) {
                 $this->walletLedger->debitWithTransaction($request->user()->id, 'main', $fee, [
                     'amount' => $fee,
@@ -215,6 +224,8 @@ class VirtualCardController extends Controller
         $providerSucceeded = false;
 
         try {
+            $this->provider->assertCardReady($card);
+
             $ledger = $this->walletLedger->debitWithTransaction(
                 $request->user()->id,
                 'main',
@@ -475,11 +486,21 @@ class VirtualCardController extends Controller
     {
         Log::warning('Virtual card operation failed', ['error' => $exception->getMessage()]);
 
+        $message = strtolower($exception->getMessage());
+        $unavailable = str_contains($message, 'unable to connect')
+            || str_contains($message, 'credentials are not configured')
+            || str_contains($message, 'hostname could not be resolved');
+        $code = $unavailable ? 503 : 422;
+
         return response()->json([
-            'code' => 422,
+            'code' => $code,
             'status' => 'error',
-            'message' => $exception->getMessage() ?: 'The virtual card operation failed.',
-        ], 422);
+            'error_code' => $unavailable ? 'CARD_PROVIDER_UNAVAILABLE' : 'CARD_OPERATION_FAILED',
+            'message' => $unavailable
+                ? 'The virtual card provider is temporarily unavailable. Please try again later.'
+                : ($exception->getMessage() ?: 'The virtual card operation failed.'),
+            'retryable' => $unavailable,
+        ], $code);
     }
 
     private function success(array $data, ?string $message = null, int $code = 200): JsonResponse
