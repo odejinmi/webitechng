@@ -896,4 +896,4 @@
     </section> <!-- END DOWNLOAD-1 -->
 <?php $__env->stopSection(); ?>
 
-<?php echo $__env->make($activeTemplate . 'layouts.frontend', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?><?php /**PATH /Users/macbook/StudioProjects/webitechng/resources/views/templates/basic/home.blade.php ENDPATH**/ ?>
+<?php echo $__env->make($activeTemplate . 'layouts.frontend', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH /Users/macbook/StudioProjects/webitechng/resources/views/templates/basic/home.blade.php ENDPATH**/ ?>

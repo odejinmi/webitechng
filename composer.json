@@ -19,7 +19,7 @@
         "guzzlehttp/guzzle": "^7.8",
         "intervention/image": "^2.7",
         "laramin/utility": "dev-main",
-        "laravel/framework": "^11.0",
+        "laravel/framework": "^12.0 || ^13.0",
         "laravel/sanctum": "^4.0",
         "laravel/socialite": "^5.11",
         "laravel/tinker": "^2.9",
