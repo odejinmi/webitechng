@@ -26,7 +26,7 @@ class WalletLedgerService
             return;
         }
 
-        $accountAgeDays = Carbon::now()->diffInDays($createdAt);
+        $accountAgeDays = Carbon::now()->diffInDays($createdAt, true);
         if ($accountAgeDays >= 60) {
             return;
         }
