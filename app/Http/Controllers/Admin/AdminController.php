@@ -309,7 +309,7 @@ class AdminController extends Controller
     {
         $this->validate($request, [
             'old_password' => 'required',
-            'password' => 'required|min:5|confirmed',
+            'password' => 'required|min:8|confirmed',
         ]);
 
         $user = auth('admin')->user();

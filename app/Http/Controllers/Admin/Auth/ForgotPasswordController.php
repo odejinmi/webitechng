@@ -113,7 +113,34 @@ class ForgotPasswordController extends Controller
 
     public function verifyCode(Request $request)
     {
+        $this->validate($request, [
+            'r1' => 'required',
+            'r2' => 'required',
+            'r3' => 'required',
+            'r4' => 'required',
+            'r5' => 'required',
+            'r6' => 'required',
+        ]);
+
         $code = $request->r1.$request->r2.$request->r3.$request->r4.$request->r5.$request->r6;
+        $email = session()->get('pass_res_mail');
+
+        if (!$email) {
+            $notify[] = ['error', 'Oops! Session expired'];
+            return to_route('admin.password.reset')->withNotify($notify);
+        }
+
+        $resetToken = AdminPasswordReset::where('token', $code)
+            ->where('email', $email)
+            ->where('status', \App\Constants\Status::ENABLE)
+            ->where('created_at', '>=', now()->subMinutes(15))
+            ->first();
+
+        if (!$resetToken) {
+            $notify[] = ['error', 'Invalid or expired verification code.'];
+            return back()->withNotify($notify);
+        }
+
         $notify[] = ['success', 'You can change your password.'];
         return to_route('admin.password.reset.form', $code)->withNotify($notify);
     }

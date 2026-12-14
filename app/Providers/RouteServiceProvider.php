@@ -44,9 +44,10 @@ class RouteServiceProvider extends ServiceProvider
                     ->name('ipn.')
                     ->group(base_path('routes/ipn.php'));
 
+                $adminPrefix = env('ADMIN_URL_PREFIX', 'admin');
                 Route::middleware(['web'])
                     ->namespace('Admin')
-                    ->prefix('admin')
+                    ->prefix($adminPrefix)
                     ->name('admin.')
                     ->group(base_path('routes/admin.php'));
 
