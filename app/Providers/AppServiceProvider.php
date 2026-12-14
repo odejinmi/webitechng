@@ -78,6 +78,10 @@ class AppServiceProvider extends ServiceProvider
             \URL::forceScheme('https');
         }
 
+        if (app()->isProduction()) {
+            config(['app.debug' => false]);
+        }
+
         Paginator::useBootstrapFour();
     }
 }

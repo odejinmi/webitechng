@@ -12,7 +12,10 @@ class LoginController extends Controller
 {
     use AuthenticatesUsers;
 
-    public $redirectTo = 'admin';
+    public function redirectTo()
+    {
+        return route('admin.dashboard');
+    }
 
     public function __construct()
     {
@@ -83,6 +86,6 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return $this->loggedOut($request) ?: redirect('/admin');
+        return $this->loggedOut($request) ?: to_route('admin.login');
     }
 }

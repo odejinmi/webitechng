@@ -50,14 +50,14 @@
                                 <div class="form-group mb-3">
                                     <label>@lang('Username') </label>
                                     <input type="text" class="form-control" placeholder="@lang('Normally your email') address"
-                                        name="username" value="{{ $general->mail_config->username ?? '' }}" />
+                                        name="username" value="{{ $general->mail_config->username ?? '' }}" autocomplete="off" />
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group mb-3">
                                     <label>@lang('Password') </label>
-                                    <input type="text" class="form-control" placeholder="@lang('Normally your email password')"
-                                        name="password" value="{{ $general->mail_config->password ?? '' }}" />
+                                    <input type="password" class="form-control" placeholder="@lang('Normally your email password')"
+                                        name="password" value="{{ $general->mail_config->password ?? '' }}" autocomplete="new-password" />
                                 </div>
                             </div>
                         </div>
@@ -67,8 +67,8 @@
                             </div>
                             <div class="form-group col-md-12 mb-3">
                                 <label>@lang('App Key') </label>
-                                <input type="text" class="form-control" placeholder="@lang('SendGrid App key')" name="appkey"
-                                    value="{{ $general->mail_config->appkey ?? '' }}" />
+                                <input type="password" class="form-control" placeholder="@lang('SendGrid App key')" name="appkey"
+                                    value="{{ $general->mail_config->appkey ?? '' }}" autocomplete="new-password" />
                             </div>
                         </div>
                         <div class="row mt-4 d-none configForm" id="mailjet">
@@ -85,8 +85,8 @@
                             <div class="col-md-6">
                                 <div class="form-group mb-3">
                                     <label>@lang('Api Secret Key') </label>
-                                    <input type="text" class="form-control" placeholder="@lang('Mailjet Api Secret Key')"
-                                        name="secret_key" value="{{ $general->mail_config->secret_key ?? '' }}" />
+                                    <input type="password" class="form-control" placeholder="@lang('Mailjet Api Secret Key')"
+                                        name="secret_key" value="{{ $general->mail_config->secret_key ?? '' }}" autocomplete="new-password" />
                                 </div>
                             </div>
                         </div>
