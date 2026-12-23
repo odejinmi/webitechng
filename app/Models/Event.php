@@ -10,7 +10,8 @@ class Event extends Model
     use HasFactory;
 
     protected $casts = [
-        'tickets' => 'object'
+        'tickets' => 'object',
+        'lineup' => 'array',
     ];
 
 
@@ -32,6 +33,11 @@ class Event extends Model
     public function type()
     {
         return $this->belongsTo(EventType::class, 'event_type');
+    }
+
+    public function savedBy()
+    {
+        return $this->belongsToMany(User::class, 'event_saves')->withTimestamps();
     }
 
 

@@ -66,6 +66,20 @@ Route::middleware(['auth:sanctum', 'latest.api.token'])->name('api.user.')->grou
         Route::post('verify-mobile', 'smsVerification')->name('verify.sms');
         Route::post('verify-g2fa', 'g2faVerification')->name('go2fa.verify');
     });
+
+    Route::controller('Api\Mobile\EventController')->prefix('events')->name('events.')
+        ->middleware(['checkStatusApi', 'mobile.feature:event'])->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('categories', 'categories')->name('categories');
+            Route::get('saved', 'saved')->name('saved');
+            Route::get('bookings', 'bookings')->name('bookings');
+            Route::get('bookings/{reference}/tickets', 'tickets')->name('tickets');
+            Route::get('{event}', 'show')->whereNumber('event')->name('show');
+            Route::post('{event}/save', 'save')->whereNumber('event')->name('save');
+            Route::delete('{event}/save', 'unsave')->whereNumber('event')->name('unsave');
+            Route::post('{event}/quote', 'quote')->whereNumber('event')->name('quote');
+            Route::post('{event}/book', 'buy')->whereNumber('event')->middleware('kyc.status')->name('buy');
+        });
 });
 
 Route::middleware(['auth:sanctum', 'latest.api.token', 'checkStatusApi'])

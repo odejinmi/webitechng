@@ -33,18 +33,23 @@ Route::controller('Api\Mobile\BillsController')->group(function () {
         Route::post('buy/cabletv', 'buyCable')->middleware('kyc.status')->name('buy');
     });
 
-    Route::prefix('education')->name('education.')->group(function () {
-        Route::get('buy/education', 'educationProviders')->name('providers');
-        Route::post('education_operator_id', 'educationPlans')->name('plans');
-        Route::post('education_verify', 'validateEducation')->name('validate');
-        Route::post('buy/education', 'buyEducation')->middleware('kyc.status')->name('buy');
+    Route::controller('Api\Mobile\EducationPinController')->prefix('education')->name('education.')->group(function () {
+        Route::get('buy/education', 'providers')->name('providers');
+        Route::post('education_operator_id', 'plans')->name('plans');
+        Route::post('education_verify', 'verify')->name('validate');
+        Route::post('buy/education', 'buy')->middleware('kyc.status')->name('buy');
+        Route::get('history', 'history')->name('history');
     });
 
-    Route::prefix('exam-pins')->name('exam-pins.')->group(function () {
-        Route::get('providers', 'educationProviders')->name('providers');
-        Route::post('plans', 'educationPlans')->name('plans');
-        Route::post('verify', 'validateEducation')->name('validate');
-        Route::post('buy', 'buyEducation')->middleware('kyc.status')->name('buy');
+    Route::controller('Api\Mobile\EducationPinController')->prefix('exam-pins')->name('exam-pins.')->group(function () {
+        Route::get('providers', 'providers')->name('providers');
+        Route::post('plans', 'plans')->name('plans');
+        Route::post('verify', 'verify')->name('validate');
+        Route::post('buy', 'buy')->middleware('kyc.status')->name('buy');
+        Route::get('history', 'history')->name('history');
+        Route::get('purchases/{reference}', 'show')->name('show');
+        Route::post('purchases/{reference}/pins', 'pins')->middleware('throttle:password-reset')->name('pins');
+        Route::post('purchases/{reference}/requery', 'requery')->name('requery');
     });
 
     Route::prefix('betting')->middleware('mobile.feature:betting')->name('betting.')->group(function () {

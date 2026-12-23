@@ -25,6 +25,7 @@
                                                 </div>
 
                                                 <div class="form-group mb-3">
+                                                    @include('admin.event.mobile_metadata')
                                                     <label for="event_type" class="font-weight-bold">@lang('Event Type')</label>
                                                     <select name="event_type" id="event_type" class="form-control form-control-lg" required="">
                                                         <option value="" selected="" disabled="">@lang('Select One')</option>

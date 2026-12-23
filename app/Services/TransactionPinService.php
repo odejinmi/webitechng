@@ -15,15 +15,11 @@ class TransactionPinService
 
     public function matches(User $user, string $pin): bool
     {
-        $rawPin = $pin;
         $pin = $this->normalize($pin);
         $freshUser = User::query()->find($user->getKey());
 
         Log::info('TransactionPinService::matches - Check initiated', [
             'user_id' => $user->getKey(),
-            'raw_pin' => $rawPin,
-            'normalized_pin' => $pin,
-            'db_trx_password' => $freshUser ? $freshUser->trx_password : null,
         ]);
 
         if (!$freshUser) {
