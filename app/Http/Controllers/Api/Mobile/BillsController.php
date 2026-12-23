@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api\Mobile;
 use App\Http\Controllers\User\AirtimeController;
 use App\Http\Controllers\User\BettingController;
 use App\Http\Controllers\User\CabletvController;
-use App\Http\Controllers\User\EducationController;
 use App\Http\Controllers\User\InternetSmeController;
 use App\Http\Controllers\User\PayVesselBillsController;
 use App\Http\Controllers\User\UtilityLocalController;
@@ -30,6 +29,9 @@ class BillsController extends Controller
                 'internet' => (bool) $settings->internetsme,
                 'utility' => (bool) $settings->utilitylocal,
                 'cabletv' => (bool) $settings->cabletv,
+                'education' => strtoupper((string) $settings->education_provider) === 'VTPASS',
+                'education_provider' => $settings->education_provider,
+                'event' => (bool) $settings->event,
                 'betting' => (bool) $settings->betting,
                 'airtime_to_cash' => (bool) $settings->airtime2cash,
                 'airtime_provider' => $settings->airtime_provider,
@@ -314,73 +316,6 @@ class BillsController extends Controller
         ]);
 
         return $controller->buy_cabletv_post($request);
-    }
-
-    public function educationProviders()
-    {
-        return response()->json([
-            'code' => 200,
-            'status' => 'ok',
-            'data' => [
-                ['name' => 'WAEC Result Checker', 'service_id' => 'waec', 'decoder' => 'waec', 'provider' => 'waec'],
-                ['name' => 'WAEC Registration', 'service_id' => 'waec-registration', 'decoder' => 'waec-registration', 'provider' => 'waec-registration'],
-                ['name' => 'JAMB', 'service_id' => 'jamb', 'decoder' => 'jamb', 'provider' => 'jamb'],
-            ],
-        ]);
-    }
-
-    public function educationPlans(Request $request, EducationController $controller)
-    {
-        $decoder = $request->input('decoder') ?? $request->input('service_id') ?? $request->input('provider') ?? $request->input('exam_type');
-        $request->merge(['decoder' => $decoder]);
-
-        $request->validate(['decoder' => 'required|string']);
-
-        return $controller->education_operators($request);
-    }
-
-    public function validateEducation(Request $request, EducationController $controller)
-    {
-        $decoder = $request->input('decoder') ?? $request->input('service_id') ?? $request->input('provider') ?? $request->input('exam_type');
-        $number = $request->input('number') ?? $request->input('candidate_id') ?? $request->input('phone');
-        $request->merge([
-            'decoder' => $decoder,
-            'number' => $number,
-        ]);
-
-        $request->validate([
-            'decoder' => 'required|string',
-            'number' => 'required|string|max:64',
-            'type' => 'nullable|string',
-        ]);
-
-        return $controller->education_verify($request);
-    }
-
-    public function buyEducation(Request $request, EducationController $controller)
-    {
-        $this->normalizeTransactionPin($request);
-
-        $decoder = $request->input('decoder') ?? $request->input('service_id') ?? $request->input('provider') ?? $request->input('exam_type');
-        $number = $request->input('number') ?? $request->input('candidate_id') ?? $request->input('phone');
-        $customerName = $request->input('customername') ?? $request->input('customer_name') ?? $request->input('name') ?? 'Candidate';
-
-        $request->merge([
-            'decoder' => $decoder,
-            'number' => $number,
-            'customername' => $customerName,
-        ]);
-
-        $request->validate([
-            'decoder' => 'required|string',
-            'number' => 'required|string|max:64',
-            'customername' => 'required|string|max:255',
-            'plan' => 'required|string',
-            'profilecode' => 'nullable|string',
-            'wallet' => 'nullable|in:main,ref',
-        ]);
-
-        return $controller->buy_education_post($request);
     }
 
     public function bettingProviders()

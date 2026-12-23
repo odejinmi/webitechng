@@ -219,6 +219,7 @@ class EventController extends Controller
         }
         // return count($input_form);
         //$json = json_encode($input_form,true);
+        $this->mobileMetadata($request, $event);
         $event->timezone = $request->timezone;
         $event->tickets = $input_form;
         $event->save();
@@ -301,6 +302,7 @@ class EventController extends Controller
         }
         // return count($input_form);
         //$json = json_encode($input_form,true);
+        $this->mobileMetadata($request, $event);
         $event->timezone = $request->timezone;
         $event->tickets = $input_form;
         $event->status = 1;
@@ -310,6 +312,23 @@ class EventController extends Controller
     }
 
 
+
+    private function mobileMetadata(Request $request, Event $event): void
+    {
+        $input = $request->validate([
+            'subtitle' => 'nullable|string|max:255',
+            'lineup' => 'nullable|array|max:30',
+            'lineup.*.name' => 'nullable|string|max:100',
+            'lineup.*.image_url' => ['nullable', 'url', 'max:2048', 'regex:/^https?:\/\//i'],
+        ]);
+        if ($request->has('subtitle')) {
+            $event->subtitle = $input['subtitle'] ?? null;
+        }
+        if ($request->has('lineup')) {
+            $event->lineup = collect($input['lineup'] ?? [])->filter(fn ($artist) => !empty($artist['name']))
+                ->map(fn ($artist) => ['name' => $artist['name'], 'image_url' => $artist['image_url'] ?? null])->values()->all();
+        }
+    }
 
     public function SalesInfo($id)
     {

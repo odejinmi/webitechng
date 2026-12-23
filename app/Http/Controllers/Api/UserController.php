@@ -498,6 +498,7 @@ class UserController extends Controller
                 'utility',
                 'cabletv',
                 'education',
+                'education_refund',
                 'betting',
                 'insurance',
                 'bill_payment',

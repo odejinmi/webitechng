@@ -98,6 +98,7 @@ class ApiDocumentationController
     {
         return Str::contains($route->getActionName(), [
             'Api\\Mobile\\BillsController@',
+            'Api\\Mobile\\EducationPinController@',
             'Api\\Mobile\\SecurityController@',
             'Api\\Mobile\\TransactionPinController@',
         ]);
@@ -191,7 +192,7 @@ class ApiDocumentationController
             }
 
             $existing = $this->curatedPaths[$path][$method] ?? [];
-            if (Str::contains($route->getActionName(), 'Api\\Mobile\\BillsController@')) {
+            if (Str::contains($route->getActionName(), ['Api\\Mobile\\BillsController@', 'Api\\Mobile\\EducationPinController@'])) {
                 unset($existing['requestBody']);
             }
             $operation = array_replace_recursive(
@@ -733,6 +734,7 @@ class ApiDocumentationController
             '/user/bills',
             '/user/cabletv',
             '/user/education',
+            '/user/exam-pins',
             '/user/insurance',
             '/user/internet',
             '/user/utility',
